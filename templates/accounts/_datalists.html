@@ -1,0 +1,7 @@
+{# Shared <datalist>s so country/currency inputs are type-or-pick. #}
+<datalist id="country-list">
+  {% for name in COUNTRY_NAMES %}<option value="{{ name }}"></option>{% endfor %}
+</datalist>
+<datalist id="currency-list">
+  {% for code, symbol, name in CURRENCIES %}<option value="{{ code }}">{{ name }} ({{ symbol }})</option>{% endfor %}
+</datalist>

@@ -1,0 +1,25 @@
+{% load static %}
+<div id="supportWidget" data-thread-url="{% url 'support:thread' %}" data-send-url="{% url 'support:send' %}">
+  {% csrf_token %}
+
+  <div id="supportPanel" class="support-panel" hidden>
+    <div class="support-head">
+      <div>
+        <div class="support-title">Support</div>
+        <div class="support-sub">We usually reply shortly</div>
+      </div>
+      <button type="button" id="supportClose" class="support-close" aria-label="Close">✕</button>
+    </div>
+    <div id="supportMessages" class="support-messages"></div>
+    <form id="supportForm" class="support-input">
+      <input type="text" id="supportInput" placeholder="Type a message…" autocomplete="off" maxlength="2000">
+      <button type="submit" aria-label="Send">➤</button>
+    </form>
+  </div>
+
+  <button type="button" id="supportLauncher" class="support-launcher" aria-label="Open support chat">
+    <span class="support-ic">💬</span>
+    <span id="supportBadge" class="support-badge" hidden>0</span>
+  </button>
+</div>
+<script src="{% static 'js/support.js' %}"></script>

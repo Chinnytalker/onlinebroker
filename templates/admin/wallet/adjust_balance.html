@@ -1,0 +1,57 @@
+{% extends "admin/base_site.html" %}
+{% load humanize %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Home</a>
+  &rsaquo; <a href="{% url 'admin:wallet_wallet_changelist' %}">Wallets</a>
+  &rsaquo; <a href="{% url 'admin:wallet_wallet_change' wallet.pk %}">{{ wallet.user.display_name }}</a>
+  &rsaquo; Adjust balance
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <div class="module" style="max-width: 640px;">
+    <h2>Adjust balance for {{ wallet.user.display_name }}</h2>
+    <p style="padding: 0 12px;">
+      Current balance:
+      <strong>{{ wallet.currency }} {{ wallet.balance|floatformat:2|intcomma }}</strong>
+    </p>
+    <p style="padding: 0 12px; color: #666;">
+      Balances are simulated. This change is recorded in the permanent
+      ledger with your name attached.
+    </p>
+
+    <form method="post" style="padding: 12px;">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+
+      <div class="form-row">
+        <label>{{ form.action.label }}:</label>
+        {{ form.action }}
+        {{ form.action.errors }}
+      </div>
+
+      <div class="form-row">
+        <label for="{{ form.amount.id_for_label }}">{{ form.amount.label }}:</label>
+        {{ form.amount }}
+        <div class="help">{{ form.amount.help_text }}</div>
+        {{ form.amount.errors }}
+      </div>
+
+      <div class="form-row">
+        <label for="{{ form.reason.id_for_label }}">{{ form.reason.label }}:</label>
+        {{ form.reason }}
+        <div class="help">{{ form.reason.help_text }}</div>
+        {{ form.reason.errors }}
+      </div>
+
+      <div class="submit-row">
+        <input type="submit" value="Apply adjustment" class="default">
+        <a href="{% url 'admin:wallet_wallet_change' wallet.pk %}" class="button cancel-link">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

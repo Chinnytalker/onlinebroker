@@ -1,0 +1,62 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ PLATFORM_NAME }}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% if user.is_authenticated and not user.is_staff %}<link rel="stylesheet" href="{% static 'css/support.css' %}">{% endif %}
+</head>
+<body>
+  {% block body %}
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="{% url 'dashboard:landing' %}" style="text-decoration:none;"><span class="dot"></span> {{ PLATFORM_NAME }}</a>
+      <a class="nav-item {% if active_nav == 'home' %}active{% endif %}" href="{% url 'dashboard:home' %}">📊 {{ t.portfolio }}</a>
+      <a class="nav-item {% if active_nav == 'markets' %}active{% endif %}" href="{% url 'dashboard:markets' %}">📈 {{ t.markets }}</a>
+      <a class="nav-item {% if active_nav == 'leaderboard' %}active{% endif %}" href="{% url 'dashboard:leaderboard' %}">🏆 {{ t.leaderboard }}</a>
+      <a class="nav-item {% if active_nav == 'orders' %}active{% endif %}" href="{% url 'dashboard:orders' %}">🧾 {{ t.orders }}</a>
+      <a class="nav-item {% if active_nav == 'wallet' %}active{% endif %}" href="{% url 'dashboard:wallet' %}">💰 {{ t.wallet }}</a>
+      <div class="nav-sep"></div>
+      <a class="nav-item" href="{% url 'accounts:profile' %}">👤 {{ t.profile }}</a>
+      {% if user.is_staff %}
+        <a class="nav-item" href="/admin/">🛠 {{ t.admin }}</a>
+      {% endif %}
+      <a class="nav-item" href="{% url 'dashboard:landing' %}">🌐 {{ t.public_site }}</a>
+      <form method="post" action="{% url 'accounts:logout' %}" class="nav-logout">
+        {% csrf_token %}
+        <button type="submit" class="nav-item nav-logout-btn">↪ {{ t.sign_out }}</button>
+      </form>
+    </aside>
+
+    <div class="main">
+      <div class="topbar">
+        <h1>{% block heading %}{% endblock %}</h1>
+        <div class="user">
+          {% include 'accounts/_prefs.html' %}
+          <span class="pill demo" title="Demo account, positions are simulated">DEMO</span>
+          {{ user.display_name }} · <span class="pill class">{{ user.get_account_tier_display }}</span>
+        </div>
+      </div>
+      <div class="content">
+        {% if messages %}
+          <ul class="messages">
+            {% for message in messages %}
+              <li class="{{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+        {% block content %}{% endblock %}
+      </div>
+    </div>
+  </div>
+  {% endblock %}
+  {% block scripts %}{% endblock %}
+  {% if user.is_authenticated and not user.is_staff %}
+    {% include 'support/widget.html' %}
+  {% endif %}
+</body>
+</html>

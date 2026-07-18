@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load humanize static %}
+{% block title %}Markets · {{ PLATFORM_NAME }}{% endblock %}
+{% block heading %}Markets{% endblock %}
+
+{% block content %}
+<div class="market-filter" id="mkTools">
+  <div class="market-search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+    <input type="text" id="mkSearch" placeholder="Search markets by symbol or name…" autocomplete="off" aria-label="Search markets">
+  </div>
+  <div class="toolbar" id="mkChips" style="margin:0;">
+    <button class="seg active" data-class="all">All</button>
+    <button class="seg" data-class="crypto">Crypto</button>
+    <button class="seg" data-class="stock">Stocks</button>
+    <button class="seg" data-class="forex">Forex</button>
+    <button class="seg" data-class="commodity">Commodities</button>
+    <button class="seg" data-class="index">Indices</button>
+  </div>
+</div>
+
+<div class="flex-between" style="margin-bottom:12px;">
+  <span class="muted" id="mkCount">{{ instruments|length }} market{{ instruments|length|pluralize }}</span>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Symbol</th><th>Name</th><th>Class</th>
+          <th class="num">Price</th><th class="num">24h</th><th></th>
+        </tr>
+      </thead>
+      <tbody id="mkGrid">
+        {% for i in instruments %}
+        <tr class="mk-row" data-class="{{ i.asset_class }}" data-search="{{ i.symbol|lower }} {{ i.name|lower }}">
+          <td><strong>{{ i.symbol }}</strong></td>
+          <td class="muted">{{ i.name }}</td>
+          <td><span class="pill class">{{ i.get_asset_class_display }}</span></td>
+          <td class="num">{{ i.price|floatformat:2|intcomma }}</td>
+          <td class="num {% if i.is_up %}up{% else %}down{% endif %}">
+            {% if i.is_up %}▲{% else %}▼{% endif %} {{ i.change_24h_pct }}%
+          </td>
+          <td class="num"><a class="btn btn-primary btn-sm" href="{% url 'dashboard:trade' i.symbol %}">Trade</a></td>
+        </tr>
+        {% endfor %}
+        <tr id="mkEmpty" hidden><td colspan="6" class="muted">No markets match your search.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<p class="help-text">Prices are live across all markets. When an exchange is closed, its last traded price is shown and streams around that level.</p>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/markets.js' %}"></script>
+{% endblock %}

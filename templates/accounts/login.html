@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Sign in · {{ PLATFORM_NAME }}{% endblock %}
+
+{% block body %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="card">
+      <div class="brand"><span class="dot"></span> {{ PLATFORM_NAME }}</div>
+      <h3 class="mt-0 text-center">Sign in</h3>
+
+      {% if messages %}
+        <ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="form-row">
+          <label for="{{ form.username.id_for_label }}">Email or username</label>
+          {{ form.username }}
+          {{ form.username.errors }}
+        </div>
+        <div class="form-row">
+          <label for="{{ form.password.id_for_label }}">Password</label>
+          {{ form.password }}
+          {{ form.password.errors }}
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Sign in</button>
+      </form>
+      <p class="text-center muted" style="margin-bottom:0;">
+        New here? <a href="{% url 'accounts:register' %}">Open an account</a>
+      </p>
+      <p class="text-center muted" style="font-size:12px; margin-bottom:0;">Demo environment · positions are simulated</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Leaderboard · {{ PLATFORM_NAME }}{% endblock %}
+{% block heading %}Leaderboard{% endblock %}
+
+{% block content %}
+<p class="muted" style="margin-top:-6px;">Ranked by total profit &amp; loss across all traders.</p>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Rank</th><th>Trader</th><th>Tier</th>
+          <th class="num">Equity</th>
+          <th class="num">Realized</th>
+          <th class="num">Unrealized</th>
+          <th class="num">Total P&amp;L</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr {% if row.is_me %}style="background: rgba(47,123,255,0.10);"{% endif %}>
+          <td>
+            <span class="pill rank {% if row.rank == 1 %}gold{% elif row.rank == 2 %}silver{% elif row.rank == 3 %}bronze{% endif %}">
+              {{ row.rank }}
+            </span>
+          </td>
+          <td>
+            <strong>{{ row.user.display_name }}</strong>
+            {% if row.is_me %}<span class="muted"> · you</span>{% endif %}
+          </td>
+          <td><span class="pill class">{{ row.user.get_account_tier_display }}</span></td>
+          <td class="num">{{ currency }} {{ row.equity|floatformat:2|intcomma }}</td>
+          <td class="num {% if row.realized >= 0 %}up{% else %}down{% endif %}">{{ row.realized|floatformat:2|intcomma }}</td>
+          <td class="num {% if row.unrealized >= 0 %}up{% else %}down{% endif %}">{{ row.unrealized|floatformat:2|intcomma }}</td>
+          <td class="num {% if row.total_pnl >= 0 %}up{% else %}down{% endif %}"><strong>{{ row.total_pnl|floatformat:2|intcomma }}</strong></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="muted">No traders yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

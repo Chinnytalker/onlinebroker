@@ -1,0 +1,21 @@
+{# Navbar language + currency selectors. Auto-submit on change. #}
+<form method="post" action="{% url 'accounts:set_preferences' %}" class="prefs-form">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <label class="prefs-item" title="{{ t.language }}">
+    <span class="prefs-ic">🌐</span>
+    <select name="language" onchange="this.form.submit()" aria-label="{{ t.language }}">
+      {% for code, label in LANGUAGES %}
+        <option value="{{ code }}" {% if code == CURRENT_LANG %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="prefs-item" title="{{ t.currency }}">
+    <span class="prefs-ic">💱</span>
+    <select name="currency" onchange="this.form.submit()" aria-label="{{ t.currency }}">
+      {% for code, symbol, name in CURRENCIES %}
+        <option value="{{ code }}" {% if code == CURRENT_CURRENCY %}selected{% endif %}>{{ code }} {{ symbol }}</option>
+      {% endfor %}
+    </select>
+  </label>
+</form>

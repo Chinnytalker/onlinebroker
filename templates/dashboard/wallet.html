@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Wallet · {{ PLATFORM_NAME }}{% endblock %}
+{% block heading %}Wallet{% endblock %}
+
+{% block content %}
+<div class="grid stats" style="grid-template-columns: repeat(2, minmax(210px, 320px));">
+  <div class="card stat">
+    <div class="label">Cash balance</div>
+    <div class="value">{{ wallet.currency }} {{ wallet.balance|floatformat:2|intcomma }}</div>
+    <div class="sub">Simulated funds</div>
+  </div>
+</div>
+
+<h2 class="section-title">Transaction ledger</h2>
+<div class="card">
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Time</th><th>Type</th><th>Description</th>
+          <th class="num">Amount</th><th class="num">Balance after</th><th>By</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in entries %}
+        <tr>
+          <td class="muted">{{ e.created_at|date:"M d, Y H:i" }}</td>
+          <td>{{ e.get_entry_type_display }}</td>
+          <td class="muted">{{ e.description }}</td>
+          <td class="num {% if e.is_credit %}up{% else %}down{% endif %}">
+            {% if e.is_credit %}+{% endif %}{{ e.amount|floatformat:2|intcomma }}
+          </td>
+          <td class="num">{{ e.balance_after|floatformat:2|intcomma }}</td>
+          <td class="muted">{% if e.created_by %}{{ e.created_by.display_name }}{% else %}system{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="muted">No transactions yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if entries.has_other_pages %}
+<div class="toolbar" style="margin-top:18px;">
+  {% if entries.has_previous %}<a class="seg" href="?page={{ entries.previous_page_number }}">← Prev</a>{% endif %}
+  <span class="seg active">Page {{ entries.number }} of {{ entries.paginator.num_pages }}</span>
+  {% if entries.has_next %}<a class="seg" href="?page={{ entries.next_page_number }}">Next →</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

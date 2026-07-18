@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Profile · {{ PLATFORM_NAME }}{% endblock %}
+{% block heading %}Profile{% endblock %}
+
+{% block content %}
+<div class="grid" style="grid-template-columns: 1.2fr 1fr; align-items: start;">
+  <div class="card">
+    <h3 class="mt-0">Your details</h3>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% for field in form %}
+      <div class="form-row">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {{ field.errors }}
+      </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-primary">Save changes</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3 class="mt-0">Account</h3>
+    <table class="data">
+      <tbody>
+        <tr><td class="muted">Username</td><td>{{ user.username }}</td></tr>
+        <tr><td class="muted">Email</td><td>{{ user.email }}</td></tr>
+        <tr><td class="muted">Tier</td><td><span class="pill class">{{ user.get_account_tier_display }}</span></td></tr>
+        <tr><td class="muted">Verified</td><td>{% if user.is_verified %}✅ Yes{% else %}<span class="muted">No</span>{% endif %}</td></tr>
+        <tr><td class="muted">Member since</td><td>{{ user.created_at|date:"M d, Y" }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include 'accounts/_datalists.html' %}
+{% endblock %}

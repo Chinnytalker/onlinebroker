@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load humanize static %}
+{% block title %}Trade {{ instrument.symbol }} · {{ PLATFORM_NAME }}{% endblock %}
+{% block heading %}Trade {{ instrument.symbol }}{% endblock %}
+
+{% block content %}
+<div class="grid" style="grid-template-columns: 1.4fr 1fr; align-items: start;">
+  <div class="card">
+    <div class="flex-between">
+      <div>
+        <h3 class="mt-0">{{ instrument.symbol }} <span class="muted">· {{ instrument.name }}</span></h3>
+        <span class="pill class">{{ instrument.get_asset_class_display }}</span>
+      </div>
+      <div class="text-center">
+        <div class="stat">
+          <div class="value" id="live-price">{{ instrument.price|floatformat:2|intcomma }}</div>
+          <div class="sub {% if instrument.is_up %}up{% else %}down{% endif %}" id="live-change">
+            {% if instrument.is_up %}▲{% else %}▼{% endif %} {{ instrument.change_24h_pct }}% (24h)
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex-between" style="margin: 16px 0 6px;">
+      <span class="live-tag"><span class="dot"></span> Live</span>
+      <span class="help-text" style="margin:0;">Streaming · updates every second</span>
+    </div>
+    <div style="height: 260px;">
+      <canvas id="price-chart" style="width:100%; height:100%;"
+              data-url="{% url 'dashboard:price_data' instrument.symbol %}"></canvas>
+    </div>
+
+    <hr style="border-color: var(--border); margin: 20px 0;">
+
+    {% if position %}
+    <div class="grid stats" style="grid-template-columns: repeat(3, 1fr);">
+      <div class="stat"><div class="label">You hold</div><div class="value" style="font-size:19px;">{{ position.quantity|floatformat:"-8" }}</div></div>
+      <div class="stat"><div class="label">Avg price</div><div class="value" style="font-size:19px;">{{ position.avg_price|floatformat:2|intcomma }}</div></div>
+      <div class="stat"><div class="label">Unrealized</div>
+        <div class="value {% if position.unrealized_pnl >= 0 %}up{% else %}down{% endif %}" style="font-size:19px;">
+          {{ position.unrealized_pnl|floatformat:2|intcomma }}
+        </div>
+      </div>
+    </div>
+    {% else %}
+      <p class="muted mt-0">You have no position in {{ instrument.symbol }} yet.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h3 class="mt-0">Place order</h3>
+    <p class="muted" style="margin-top:-6px;">Buying power: <strong>{{ wallet.currency }} {{ wallet.balance|floatformat:2|intcomma }}</strong></p>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      <div class="form-row">
+        <label>Side</label>
+        <div class="toolbar" style="margin:0;">
+          <label class="seg"><input type="radio" name="side" value="buy" checked> Buy</label>
+          <label class="seg"><input type="radio" name="side" value="sell"> Sell</label>
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="{{ form.quantity.id_for_label }}">Quantity</label>
+        {{ form.quantity }}
+        {{ form.quantity.errors }}
+        <div class="help-text">Filled at the live market price. A small commission applies per trade.</div>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Submit market order</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/chart.js' %}"></script>
+{% endblock %}

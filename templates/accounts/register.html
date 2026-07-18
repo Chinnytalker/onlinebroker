@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Create account · {{ PLATFORM_NAME }}{% endblock %}
+
+{% block body %}
+<div class="auth-wrap">
+  <div class="auth-card" style="max-width: 520px;">
+    <div class="card">
+      <div class="brand"><span class="dot"></span> {{ PLATFORM_NAME }}</div>
+      <h3 class="mt-0 text-center">Open your account</h3>
+      <p class="text-center muted" style="margin-top:-6px;">Trade global markets across crypto, stocks, forex, commodities and indices.</p>
+
+      <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 0 16px;">
+          <div class="form-row">
+            <label for="{{ form.first_name.id_for_label }}">First name</label>
+            {{ form.first_name }}{{ form.first_name.errors }}
+          </div>
+          <div class="form-row">
+            <label for="{{ form.last_name.id_for_label }}">Last name</label>
+            {{ form.last_name }}{{ form.last_name.errors }}
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="{{ form.username.id_for_label }}">Username</label>
+          {{ form.username }}{{ form.username.errors }}
+        </div>
+        <div class="form-row">
+          <label for="{{ form.email.id_for_label }}">Email address</label>
+          {{ form.email }}{{ form.email.errors }}
+        </div>
+        <div class="form-row">
+          <label for="{{ form.phone.id_for_label }}">Phone number</label>
+          {{ form.phone }}{{ form.phone.errors }}
+        </div>
+        <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 0 16px;">
+          <div class="form-row">
+            <label for="{{ form.country.id_for_label }}">Country</label>
+            {{ form.country }}{{ form.country.errors }}
+            <div class="help-text">Type or pick from the list</div>
+          </div>
+          <div class="form-row">
+            <label for="{{ form.currency.id_for_label }}">Currency</label>
+            {{ form.currency }}{{ form.currency.errors }}
+            <div class="help-text">Your portfolio currency</div>
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="{{ form.password1.id_for_label }}">Password</label>
+          {{ form.password1 }}{{ form.password1.errors }}
+          {% if form.password1.help_text %}<div class="help-text">{{ form.password1.help_text|safe }}</div>{% endif %}
+        </div>
+        <div class="form-row">
+          <label for="{{ form.password2.id_for_label }}">Confirm password</label>
+          {{ form.password2 }}{{ form.password2.errors }}
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Create account</button>
+      </form>
+      <p class="text-center muted" style="margin-bottom:0;">
+        Already registered? <a href="{% url 'accounts:login' %}">Sign in</a>
+      </p>
+      <p class="text-center muted" style="font-size:12px; margin-bottom:0;">Demo environment · positions are simulated</p>
+    </div>
+  </div>
+</div>
+{% include 'accounts/_datalists.html' %}
+{% endblock %}

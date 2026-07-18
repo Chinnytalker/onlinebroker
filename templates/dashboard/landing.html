@@ -1,0 +1,374 @@
+{% load static humanize %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ PLATFORM_NAME }} · Trade global markets</title>
+  <meta name="description" content="Trade crypto, stocks, forex, commodities and indices on one professional platform with real time pricing, live charts and a full portfolio dashboard.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/landing.css' %}">
+  {% if user.is_authenticated and not user.is_staff %}<link rel="stylesheet" href="{% static 'css/support.css' %}">{% endif %}
+</head>
+<body>
+
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- NAV -->
+<header class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="{% url 'dashboard:landing' %}"><span class="logo">M</span> {{ PLATFORM_NAME }}</a>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu"><span></span><span></span><span></span></button>
+    <nav class="nav-links" id="navLinks">
+      <a class="link" href="#markets">Markets</a>
+      <a class="link" href="#features">Platform</a>
+      <a class="link" href="#how">How it works</a>
+      <a class="link" href="#faq">FAQ</a>
+      {% include 'accounts/_prefs.html' %}
+      {% if user.is_authenticated %}
+        <a class="btn btn-primary" href="{% url 'dashboard:home' %}">Dashboard</a>
+      {% else %}
+        <a class="link" href="{% url 'accounts:login' %}">{{ t.sign_in }}</a>
+        <a class="btn btn-primary" href="{% url 'accounts:register' %}">Open account</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="aurora"></div>
+  <div class="container hero-grid">
+    <div>
+      <span class="badge"><span class="live-dot"></span> Live markets · Real time pricing</span>
+      <h1>Trade global markets on <span class="grad">one refined platform</span></h1>
+      <p class="lead">
+        Crypto, stocks, forex, commodities and indices, with real time prices,
+        live charts and an institutional grade portfolio dashboard. All in your browser.
+      </p>
+      <div class="hero-cta">
+        {% if user.is_authenticated %}
+          <a class="btn btn-primary btn-lg" href="{% url 'dashboard:home' %}">Go to dashboard</a>
+        {% else %}
+          <a class="btn btn-primary btn-lg" href="{% url 'accounts:register' %}">Get started free →</a>
+          <a class="btn btn-ghost btn-lg" href="#markets">Explore markets</a>
+        {% endif %}
+      </div>
+      <div class="trust-row">
+        <span><span class="ck">✓</span> 5 asset classes</span>
+        <span><span class="ck">✓</span> Real time data</span>
+        <span><span class="ck">✓</span> No downloads</span>
+      </div>
+    </div>
+
+    {% if hero %}
+    <div class="preview reveal">
+      <div class="float-card fc-pnl">
+        <div class="fc-label">Today's P&amp;L</div>
+        <div class="fc-value up">+$4,820.55</div>
+        <div class="fc-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="float-card fc-fill">
+        <span class="fc-dot"></span> Order filled · <strong>{{ hero.symbol }}</strong>
+      </div>
+      <div class="preview-glow"></div>
+      <div class="win">
+        <div class="win-bar">
+          <span class="d"></span><span class="d"></span><span class="d"></span>
+          <span class="win-title">Portfolio · {{ PLATFORM_NAME }}</span>
+        </div>
+        <div class="win-body">
+          <div class="pv-top">
+            <div>
+              <div class="pv-label">Total Equity</div>
+              <div class="pv-eq">$128,940.20</div>
+              <div class="pv-chg up">▲ 4.82% today</div>
+            </div>
+            <span class="pv-pill">DEMO</span>
+          </div>
+          {{ hero_series|json_script:"heroSeries" }}
+          <canvas class="pv-chart" id="heroChart" data-symbol="{{ hero.symbol }}" style="width:100%; height:118px;"></canvas>
+          <div class="pv-positions">
+            {% for p in preview %}
+            <div class="pv-row">
+              <span class="pv-sym">{{ p.symbol }}</span>
+              <span class="pv-name">{{ p.name }}</span>
+              <span class="pv-px js-price" data-symbol="{{ p.symbol }}" data-v="{{ p.price }}">{{ p.price|floatformat:2|intcomma }}</span>
+              <span class="pv-d js-change {% if p.is_up %}up{% else %}down{% endif %}" data-symbol="{{ p.symbol }}">{% if p.is_up %}▲{% else %}▼{% endif %}{{ p.change_24h_pct }}%</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- LIVE TICKER -->
+<div class="ticker" id="ticker" data-url="{% url 'dashboard:market_snapshot' %}" aria-label="Live market prices">
+  <div class="ticker-track">
+    {% for i in instruments %}
+    <div class="tick">
+      <span class="t-sym">{{ i.symbol }}</span>
+      <span class="t-px js-price" data-symbol="{{ i.symbol }}" data-v="{{ i.price }}">{{ i.price|floatformat:2|intcomma }}</span>
+      <span class="t-chg js-change {% if i.is_up %}up{% else %}down{% endif %}" data-symbol="{{ i.symbol }}">{% if i.is_up %}▲{% else %}▼{% endif %}{{ i.change_24h_pct }}%</span>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- LIVE MARKETS GRID -->
+<section class="block" id="markets">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Live markets</span>
+      <h2>Real prices, updating in real time</h2>
+      <p>A live snapshot across every asset class. Prices refresh automatically on this page.</p>
+    </div>
+
+    <div class="mk-tools reveal" id="mkTools">
+      <div class="mk-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="text" id="mkSearch" placeholder="Search markets by symbol or name…" autocomplete="off" aria-label="Search markets">
+      </div>
+      <div class="mk-chips" id="mkChips">
+        <button class="mk-chip active" data-class="all">All</button>
+        <button class="mk-chip" data-class="crypto">Crypto</button>
+        <button class="mk-chip" data-class="stock">Stocks</button>
+        <button class="mk-chip" data-class="forex">Forex</button>
+        <button class="mk-chip" data-class="commodity">Commodities</button>
+        <button class="mk-chip" data-class="index">Indices</button>
+      </div>
+    </div>
+
+    <div class="mk-grid reveal" id="mkGrid">
+      {% for i in instruments %}
+      <a class="mk-card" data-class="{{ i.asset_class }}" data-search="{{ i.symbol|lower }} {{ i.name|lower }}"
+         href="{% if user.is_authenticated %}{% url 'dashboard:trade' i.symbol %}{% else %}{% url 'accounts:register' %}{% endif %}">
+        <div class="mk-top">
+          <span class="mk-sym">{{ i.symbol }}</span>
+          <span class="mk-class">{{ i.get_asset_class_display }}</span>
+        </div>
+        <div class="mk-name">{{ i.name }}</div>
+        <div class="mk-bot">
+          <span class="mk-px js-price" data-symbol="{{ i.symbol }}" data-v="{{ i.price }}">{{ i.price|floatformat:2|intcomma }}</span>
+          <span class="mk-chg js-change {% if i.is_up %}up{% else %}down{% endif %}" data-symbol="{{ i.symbol }}">{% if i.is_up %}▲{% else %}▼{% endif %}{{ i.change_24h_pct }}%</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    <p class="mk-empty" id="mkEmpty" hidden>No markets match your search.</p>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="block" id="features" style="padding-top:0;">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">The platform</span>
+      <h2>Everything you need to trade with confidence</h2>
+      <p>A complete trading workspace, engineered for speed, clarity and control.</p>
+    </div>
+    <div class="features reveal">
+      <div class="feature">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l3-4 3 3 5-7"/></svg></div>
+        <h3>Live charts</h3><p>Real time price charts that update automatically, so you always act on the latest move.</p>
+      </div>
+      <div class="feature">
+        <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></div>
+        <h3>Portfolio dashboard</h3><p>Track equity, holdings and realized &amp; unrealized P&amp;L across every position in one view.</p>
+      </div>
+      <div class="feature">
+        <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c3 3 3 15 0 18c-3-3-3-15 0-18z"/></svg></div>
+        <h3>Multi asset access</h3><p>Crypto, stocks, forex, commodities and indices, all from a single account.</p>
+      </div>
+      <div class="feature">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></div>
+        <h3>Instant execution</h3><p>Market orders fill immediately at live prices with transparent, low commission.</p>
+      </div>
+      <div class="feature">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M6 4h12v4a6 6 0 0 1-12 0V4z"/><path d="M6 6H4a2 2 0 0 0 2 2"/><path d="M18 6h2a2 2 0 0 1-2 2"/></svg></div>
+        <h3>Leaderboard</h3><p>See how you rank against other traders by total profit and sharpen your edge.</p>
+      </div>
+      <div class="feature">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/><path d="M14 2v6h6"/><path d="M9 13h6"/><path d="M9 17h6"/></svg></div>
+        <h3>Auditable ledger</h3><p>Every order and balance movement is logged in a clear, permanent history.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HIGHLIGHT: charts -->
+<section class="block" style="padding-top:0;">
+  <div class="container highlight reveal">
+    <div class="h-text">
+      <span class="eyebrow">Precision tools</span>
+      <h3>Charts and data that keep up with the market</h3>
+      <p>Follow every move with live charts and a market board that never goes stale.</p>
+      <ul class="h-list">
+        <li><span class="ck">✓</span> Live price charts on every instrument</li>
+        <li><span class="ck">✓</span> Live market board across all asset classes</li>
+        <li><span class="ck">✓</span> 24 hour change and performance at a glance</li>
+      </ul>
+    </div>
+    <div class="h-media">
+      <div class="mock">
+        <div class="mock-title">Market board · live</div>
+        <div class="mbar"></div><div class="mbar s2"></div><div class="mbar s4"></div><div class="mbar s3"></div>
+        <div class="mrow"><span>BTC · Bitcoin</span><span class="up">▲ 2.14%</span></div>
+        <div class="mrow"><span>AAPL · Apple</span><span class="up">▲ 0.86%</span></div>
+        <div class="mrow"><span>Gold spot</span><span class="down">▼ 0.12%</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HIGHLIGHT: leaderboard -->
+<section class="block" style="padding-top:0;">
+  <div class="container highlight rev reveal">
+    <div class="h-text">
+      <span class="eyebrow">Compete &amp; improve</span>
+      <h3>Climb the leaderboard as your skills grow</h3>
+      <p>Rank against every trader on the platform by total profit and loss, and turn practice into performance.</p>
+      <ul class="h-list">
+        <li><span class="ck">✓</span> Ranked by realized &amp; unrealized P&amp;L</li>
+        <li><span class="ck">✓</span> Your position highlighted in real time</li>
+        <li><span class="ck">✓</span> A clear, motivating way to measure progress</li>
+      </ul>
+    </div>
+    <div class="h-media">
+      <div class="mock">
+        <div class="mock-title">Leaderboard · top traders</div>
+        <div class="mrow" style="border-top:none;"><span class="mrank"><span class="mmedal g">1</span> Ada O.</span><span class="up">+$42,180</span></div>
+        <div class="mrow"><span class="mrank"><span class="mmedal s">2</span> Bem K.</span><span class="up">+$31,540</span></div>
+        <div class="mrow"><span class="mrank"><span class="mmedal b">3</span> Chidi N.</span><span class="up">+$27,900</span></div>
+        <div class="mrow"><span class="mrank"><span class="mmedal">4</span> Dara M.</span><span class="up">+$19,220</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="block" style="padding-top:0;">
+  <div class="container stats reveal">
+    <div class="stat-box"><div class="big" data-count="17" data-suffix="+">17+</div><div class="lbl">Tradable instruments</div></div>
+    <div class="stat-box"><div class="big" data-count="5">5</div><div class="lbl">Asset classes</div></div>
+    <div class="stat-box"><div class="big">Live</div><div class="lbl">Real time pricing</div></div>
+    <div class="stat-box"><div class="big">24/7</div><div class="lbl">Markets &amp; access</div></div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="block" id="how" style="background: var(--bg-2); border-top:1px solid var(--border-soft); border-bottom:1px solid var(--border-soft);">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Getting started</span>
+      <h2>Start trading in three steps</h2>
+    </div>
+    <div class="steps reveal">
+      <div class="step"><div class="n"></div><h3>Open your account</h3><p>Sign up in under a minute. Everything runs in your browser, no downloads.</p></div>
+      <div class="step"><div class="n"></div><h3>Activate your balance</h3><p>Your trading balance is set up so you can start placing orders right away.</p></div>
+      <div class="step"><div class="n"></div><h3>Trade &amp; track</h3><p>Buy and sell across markets and watch your portfolio update in real time.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="block">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Loved by traders</span>
+      <h2>Built for people who take trading seriously</h2>
+    </div>
+    <div class="quotes reveal">
+      <div class="quote"><div class="stars">★★★★★</div><p>“The cleanest trading interface I have used. Charts are instant and the portfolio view is exactly what I need.”</p><div class="q-who"><div class="q-av">JA</div><div><div class="q-name">Joseph A.</div><div class="q-role">Active trader</div></div></div></div>
+      <div class="quote"><div class="stars">★★★★★</div><p>“The leaderboard keeps me sharp. It turned my practice into real, measurable progress.”</p><div class="q-who"><div class="q-av">FE</div><div><div class="q-name">Faith E.</div><div class="q-role">Swing trader</div></div></div></div>
+      <div class="quote"><div class="stars">★★★★★</div><p>“Every market in one place, live prices, zero setup. It just works from the first minute.”</p><div class="q-who"><div class="q-av">TU</div><div><div class="q-name">Tunde U.</div><div class="q-role">Crypto trader</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="block" id="faq" style="padding-top:0;">
+  <div class="container">
+    <div class="section-head reveal"><span class="eyebrow">Questions</span><h2>Frequently asked</h2></div>
+    <div class="faq reveal">
+      <details open><summary>What can I trade on {{ PLATFORM_NAME }}?</summary><p>Cryptocurrencies, stocks, forex pairs, commodities and indices, all from a single account with live pricing.</p></details>
+      <details><summary>Do I need to install anything?</summary><p>No. The entire platform runs in your browser on desktop and mobile. Just open an account and start trading.</p></details>
+      <details><summary>How fast are orders executed?</summary><p>Market orders fill instantly at the current live price, with a transparent commission shown on every trade.</p></details>
+      <details><summary>Is this real money trading?</summary><p>No. {{ PLATFORM_NAME }} is a demo trading environment. Prices update in real time, but positions and balances are simulated for practice. No real money is involved and no orders are sent to any exchange.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST / SECURITY -->
+<section class="block" style="padding-top:0;">
+  <div class="container">
+    <div class="trust-band reveal">
+      <div class="trust-item">
+        <svg viewBox="0 0 24 24"><path d="M12 2l7 4v6c0 4.5-3 7.5-7 10c-4-2.5-7-5.5-7-10V6l7-4z"/><path d="M9 12l2 2 4-4"/></svg>
+        <div><h4>Secure by design</h4><p>Protected accounts and encrypted sessions.</p></div>
+      </div>
+      <div class="trust-item">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <div><h4>Live market data</h4><p>Real prices across every asset class, always on.</p></div>
+      </div>
+      <div class="trust-item">
+        <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 20h8M12 18v2"/></svg>
+        <div><h4>Works everywhere</h4><p>The full platform in your browser, no installs.</p></div>
+      </div>
+      <div class="trust-item">
+        <svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+        <div><h4>Risk free to learn</h4><p>A demo environment built for practice and skill.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="block" style="padding-top:0;">
+  <div class="container">
+    <div class="cta-band reveal">
+      <h2>Ready to start trading?</h2>
+      <p>Open your account and place your first order in minutes.</p>
+      {% if user.is_authenticated %}
+        <a class="btn btn-primary btn-lg" href="{% url 'dashboard:home' %}">Go to dashboard</a>
+      {% else %}
+        <a class="btn btn-primary btn-lg" href="{% url 'accounts:register' %}">Open free account →</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <div class="brand"><span class="logo">M</span> {{ PLATFORM_NAME }}</div>
+        <p>A professional multi asset trading platform with real time pricing and a full portfolio workspace.</p>
+      </div>
+      <div><h4>Platform</h4><a href="#features">Features</a><a href="#markets">Markets</a><a href="#how">How it works</a></div>
+      <div><h4>Account</h4><a href="{% url 'accounts:register' %}">Open account</a><a href="{% url 'accounts:login' %}">Sign in</a></div>
+      <div><h4>Company</h4><a href="#faq">FAQ</a><a href="#features">About</a></div>
+    </div>
+    <div class="disclosure">
+      {{ PLATFORM_NAME }} is a demo trading environment. Prices update in real time, but positions,
+      balances and portfolio values shown are simulated for practice. No real money is involved and
+      no live orders are sent to any exchange. Trading involves risk. © {% now "Y" %} {{ PLATFORM_NAME }}.
+    </div>
+  </div>
+</footer>
+
+<button class="to-top" id="toTop" aria-label="Back to top">↑</button>
+
+{% if user.is_authenticated and not user.is_staff %}
+  {% include 'support/widget.html' %}
+{% endif %}
+
+<script src="{% static 'js/landing.js' %}"></script>
+</body>
+</html>

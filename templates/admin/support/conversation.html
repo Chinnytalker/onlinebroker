@@ -1,0 +1,60 @@
+{% extends "admin/base_site.html" %}
+
+{% block extrastyle %}{{ block.super }}
+<style>
+  .chat-box { max-width: 720px; }
+  .chat-log { border: 1px solid var(--hairline-color, #e0e0e0); border-radius: 8px; padding: 16px; background: #fafafa; max-height: 460px; overflow-y: auto; }
+  .cmsg { margin-bottom: 14px; display: flex; flex-direction: column; }
+  .cmsg .bubble { display: inline-block; padding: 9px 13px; border-radius: 12px; max-width: 78%; white-space: pre-wrap; word-wrap: break-word; }
+  .cmsg.user { align-items: flex-start; }
+  .cmsg.user .bubble { background: #eef1f6; color: #1b1b1b; border-bottom-left-radius: 3px; }
+  .cmsg.staff { align-items: flex-end; }
+  .cmsg.staff .bubble { background: #2f7bff; color: #fff; border-bottom-right-radius: 3px; }
+  .cmsg .meta { font-size: 11px; color: #888; margin-top: 3px; }
+  .chat-empty { color: #888; text-align: center; padding: 24px; }
+  .reply-row { margin-top: 16px; }
+  .reply-row .submit-row { padding: 12px 0 0; margin: 0; border: 0; background: none; }
+</style>
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Home</a>
+  &rsaquo; <a href="{% url 'admin:support_supportthread_changelist' %}">Support threads</a>
+  &rsaquo; {{ thread.user.display_name }}
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main" class="chat-box">
+  <h1>Conversation with {{ thread.user.display_name }}</h1>
+  <p style="color:#666;">
+    {{ thread.user.email }} · status: <strong>{{ thread.get_status_display }}</strong>
+  </p>
+
+  <div class="chat-log">
+    {% for m in chat_messages %}
+      <div class="cmsg {% if m.is_staff_reply %}staff{% else %}user{% endif %}">
+        <span class="bubble">{{ m.body }}</span>
+        <span class="meta">
+          {% if m.is_staff_reply %}{{ m.sender.display_name|default:"Support" }}{% else %}{{ thread.user.display_name }}{% endif %}
+          · {{ m.created_at|date:"M d, Y H:i" }}
+        </span>
+      </div>
+    {% empty %}
+      <div class="chat-empty">No messages yet.</div>
+    {% endfor %}
+  </div>
+
+  <form method="post" class="reply-row">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div>{{ form.body.errors }}{{ form.body }}</div>
+    <div style="margin-top:8px;">{{ form.close_thread }} <label for="{{ form.close_thread.id_for_label }}">{{ form.close_thread.label }}</label></div>
+    <div class="submit-row">
+      <input type="submit" value="Send reply" class="default">
+      <a href="{% url 'admin:support_supportthread_changelist' %}" class="button cancel-link">Back to threads</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

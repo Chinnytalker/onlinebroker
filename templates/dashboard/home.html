@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% load humanize static %}
+{% block title %}{{ t.portfolio }} · {{ PLATFORM_NAME }}{% endblock %}
+{% block heading %}{{ t.portfolio }}{% endblock %}
+
+{% block content %}
+<div id="live-portfolio" data-url="{% url 'dashboard:portfolio_data' %}">
+<div class="flex-between" style="margin-bottom:14px;">
+  <span class="live-tag"><span class="dot"></span> Live</span>
+  <span class="muted" style="font-size:13px;">Shown in {{ disp.code }}</span>
+</div>
+<div class="grid stats">
+  <div class="card stat">
+    <div class="label">{{ t.total_equity }}</div>
+    <div class="value" id="eq-equity" data-v="{{ disp.equity }}">{{ disp.symbol }} {{ disp.equity|floatformat:2|intcomma }}</div>
+    <div class="sub">Cash plus holdings</div>
+  </div>
+  <div class="card stat">
+    <div class="label">{{ t.available_cash }}</div>
+    <div class="value" id="eq-cash" data-v="{{ disp.cash }}">{{ disp.symbol }} {{ disp.cash|floatformat:2|intcomma }}</div>
+    <div class="sub">Buying power</div>
+  </div>
+  <div class="card stat">
+    <div class="label">{{ t.holdings_value }}</div>
+    <div class="value" id="eq-holdings" data-v="{{ disp.holdings_value }}">{{ disp.symbol }} {{ disp.holdings_value|floatformat:2|intcomma }}</div>
+    <div class="sub">{{ positions|length }} open position{{ positions|length|pluralize }}</div>
+  </div>
+  <div class="card stat">
+    <div class="label">{{ t.unrealized_pnl }}</div>
+    <div class="value {% if disp.unrealized_pnl >= 0 %}up{% else %}down{% endif %}" id="eq-unrealized" data-v="{{ disp.unrealized_pnl }}">
+      {{ disp.symbol }} {{ disp.unrealized_pnl|floatformat:2|intcomma }}
+    </div>
+    <div class="sub">Realized: {{ disp.symbol }} {{ disp.realized_pnl|floatformat:2|intcomma }}</div>
+  </div>
+</div>
+</div>
+
+<h2 class="section-title">{{ t.open_positions }}</h2>
+<div class="card">
+  {% if positions %}
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Symbol</th><th>Name</th>
+          <th class="num">Qty</th><th class="num">Avg price</th>
+          <th class="num">Last</th><th class="num">Market value</th>
+          <th class="num">Unrealized P&L</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in positions %}
+        <tr>
+          <td><strong>{{ p.symbol }}</strong></td>
+          <td class="muted">{{ p.name }}</td>
+          <td class="num">{{ p.qty|floatformat:"-8" }}</td>
+          <td class="num">{{ disp.symbol }} {{ p.avg|floatformat:2|intcomma }}</td>
+          <td class="num">{{ disp.symbol }} {{ p.last|floatformat:2|intcomma }}</td>
+          <td class="num">{{ disp.symbol }} {{ p.mv|floatformat:2|intcomma }}</td>
+          <td class="num {% if p.upnl >= 0 %}up{% else %}down{% endif %}">
+            {{ disp.symbol }} {{ p.upnl|floatformat:2|intcomma }} ({{ p.upnl_pct }}%)
+          </td>
+          <td class="num"><a class="btn btn-ghost btn-sm" href="{% url 'dashboard:trade' p.symbol %}">Trade</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="muted mt-0">No open positions yet. Head to <a href="{% url 'dashboard:markets' %}">{{ t.markets }}</a> to place your first trade.</p>
+  {% endif %}
+</div>
+
+<h2 class="section-title">{{ t.recent_orders }}</h2>
+<div class="card">
+  {% if recent_orders %}
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr><th>Time</th><th>Side</th><th>Symbol</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Value</th></tr>
+      </thead>
+      <tbody>
+        {% for o in recent_orders %}
+        <tr>
+          <td class="muted">{{ o.created_at|date:"M d, H:i" }}</td>
+          <td><span class="pill {{ o.side }}">{{ o.side_label }}</span></td>
+          <td><strong>{{ o.symbol }}</strong></td>
+          <td class="num">{{ o.qty|floatformat:"-8" }}</td>
+          <td class="num">{{ disp.symbol }} {{ o.price|floatformat:2|intcomma }}</td>
+          <td class="num">{{ disp.symbol }} {{ o.value|floatformat:2|intcomma }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="muted mt-0">No orders yet.</p>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/portfolio.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,58 @@
+/* Floating support chat widget — self-contained styles (works on any page). */
+
+#supportWidget { position: fixed; right: 22px; bottom: 22px; z-index: 1000;
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif; }
+
+.support-launcher {
+  position: relative; width: 58px; height: 58px; border-radius: 50%; border: none; cursor: pointer;
+  background: linear-gradient(135deg, #2f7bff, #18c29c); color: #fff; font-size: 24px;
+  box-shadow: 0 10px 28px rgba(47, 123, 255, 0.45); transition: transform .15s ease;
+  display: grid; place-items: center;
+}
+.support-launcher:hover { transform: translateY(-2px) scale(1.04); }
+
+.support-badge {
+  position: absolute; top: -3px; right: -3px; min-width: 20px; height: 20px; padding: 0 5px;
+  border-radius: 999px; background: #f2545b; color: #fff; font-size: 12px; font-weight: 700;
+  display: grid; place-items: center; border: 2px solid #0b1120;
+}
+
+.support-panel {
+  position: absolute; right: 0; bottom: 72px; width: 340px; max-width: calc(100vw - 44px); height: 460px;
+  max-height: calc(100vh - 120px); background: #152238; border: 1px solid #223252;
+  border-radius: 16px; box-shadow: 0 18px 50px rgba(0,0,0,0.45); display: flex; flex-direction: column; overflow: hidden;
+}
+
+/* Make the `hidden` attribute win over the display rules above. */
+.support-panel[hidden], .support-badge[hidden] { display: none !important; }
+
+.support-head {
+  display: flex; align-items: center; justify-content: space-between; padding: 14px 16px;
+  background: linear-gradient(135deg, #2f7bff, #18c29c); color: #fff;
+}
+.support-title { font-weight: 700; font-size: 15px; }
+.support-sub { font-size: 12px; opacity: 0.85; }
+.support-close { background: rgba(255,255,255,0.15); border: none; color: #fff; font-size: 14px; cursor: pointer;
+  width: 26px; height: 26px; border-radius: 7px; line-height: 1; }
+.support-close:hover { background: rgba(255,255,255,0.28); }
+
+.support-messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.support-empty { color: #8ea0bd; text-align: center; margin: auto; font-size: 14px; padding: 0 16px; }
+.support-msg { display: flex; flex-direction: column; max-width: 82%; }
+.support-msg.user { align-self: flex-end; align-items: flex-end; }
+.support-msg.staff { align-self: flex-start; align-items: flex-start; }
+.support-bubble { padding: 9px 12px; border-radius: 12px; font-size: 14px; line-height: 1.4; white-space: pre-wrap; word-wrap: break-word; }
+.support-msg.user .support-bubble { background: #2f7bff; color: #fff; border-bottom-right-radius: 3px; }
+.support-msg.staff .support-bubble { background: #111a2e; color: #e6edf7; border: 1px solid #223252; border-bottom-left-radius: 3px; }
+.support-meta { font-size: 11px; color: #8ea0bd; margin-top: 3px; }
+
+.support-input { display: flex; gap: 8px; padding: 12px; border-top: 1px solid #223252; }
+.support-input input {
+  flex: 1; padding: 10px 12px; border-radius: 9px; background: #0b1120; color: #e6edf7;
+  border: 1px solid #223252; font-size: 14px;
+}
+.support-input input:focus { outline: none; border-color: #2f7bff; }
+.support-input button {
+  border: none; background: #2f7bff; color: #fff; width: 42px; border-radius: 9px; cursor: pointer; font-size: 15px;
+}
+.support-input button:hover { background: #1f68e6; }
